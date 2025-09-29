@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus Store | Магазин виртуальных предметов</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #7c3aed;
+            --primary-dark: #6d28d9;
+            --secondary: #06d6a0;
+            --accent: #ff6b6b;
+            --dark: #1e1b2e;
+            --light: #f8fafc;
+            --gray: #94a3b8;
+            --card-bg: rgba(255, 255, 255, 0.1);
+            --glass: rgba(255, 255, 255, 0.08);
+            --shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1e1b2e 0%, #2d1b69 100%);
+            color: var(--light);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        header {
+            background: rgba(30, 27, 46, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--glass);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.2rem 0;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo i {
+            font-size: 2rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            color: var(--light);
+            text-decoration: none;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            transition: var(--transition);
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            background: var(--glass);
+            color: var(--secondary);
+        }
+
+        .user-actions {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .balance {
+            background: var(--glass);
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+        }
+
+        .balance i {
+            color: var(--secondary);
+        }
+
+        .btn {
+            padding: 0.7rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 10rem 0 5rem;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(90deg, var(--light), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 600px;
+            margin: 0 auto 2rem;
+            color: var(--gray);
+        }
+
+        .hero-btns {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 2rem;
+        }
+
+        /* Shop Section */
+        .section-title {
+            font-size: 2.2rem;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .shop-section {
+            padding: 3rem 0;
+        }
+
+        .filters {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 0.7rem 1.5rem;
+            background: var(--glass);
+            border: none;
+            color: var(--light);
+            border-radius: 50px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 500;
+        }
+
+        .filter-btn.active, .filter-btn:hover {
+            background: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .items-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .item-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 1.5rem;
+            transition: var(--transition);
+            border: 1px solid var(--glass);
+        }
+
+        .item-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow);
+        }
+
+        .item-image {
+            width: 100%;
+            height: 150px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+            font-size: 3rem;
+        }
+
+        .item-name {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .item-description {
+            color: var(--gray);
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .item-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .item-price {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--secondary);
+        }
+
+        .buy-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.7rem 1.2rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .buy-btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .buy-btn:disabled {
+            background: var(--gray);
+            cursor: not-allowed;
+        }
+
+        /* Inventory Section */
+        .inventory-section {
+            padding: 3rem 0;
+        }
+
+        .inventory-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .empty-inventory {
+            text-align: center;
+            padding: 3rem;
+            background: var(--glass);
+            border-radius: 16px;
+            border: 2px dashed var(--gray);
+        }
+
+        .empty-inventory i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--gray);
+        }
+
+        /* Footer */
+        footer {
+            background: rgba(20, 18, 32, 0.9);
+            padding: 2rem 0;
+            margin-top: 3rem;
+            border-top: 1px solid var(--glass);
+            text-align: center;
+        }
+
+        .copyright {
+            color: var(--gray);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.2rem;
+            }
+            
+            .nav-links {
+                display: none;
+            }
+            
+            .hero-btns {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .filters {
+                gap: 0.5rem;
+            }
+            
+            .filter-btn {
+                padding: 0.6rem 1rem;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <nav class="navbar">
+                <div class="logo">
+                    <i class="fas fa-cube"></i>
+                    <span>Nexus Store</span>
+                </div>
+                
+                <div class="nav-links">
+                    <a href="#home" class="active">Главная</a>
+                    <a href="#shop">Магазин</a>
+                    <a href="#inventory">Инвентарь</a>
+                </div>
+                
+                <div class="user-actions">
+                    <div class="balance">
+                        <i class="fas fa-coins"></i>
+                        <span id="user-balance">2,540</span>
+                    </div>
+                    <button class="btn btn-primary">
+                        <i class="fas fa-user"></i> Войти
+                    </button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="container">
+            <h1>Коллекция эксклюзивных виртуальных предметов</h1>
+            <p>Откройте для себя уникальные предметы, скины и улучшения для ваших любимых игр</p>
+            <div class="hero-btns">
+                <button class="btn btn-primary" onclick="scrollToSection('shop')">
+                    <i class="fas fa-shopping-bag"></i> Перейти в магазин
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Shop Section -->
+    <section class="shop-section" id="shop">
+        <div class="container">
+            <h2 class="section-title">Популярные предметы</h2>
+            
+            <div class="filters">
+                <button class="filter-btn active" data-category="all">Все</button>
+                <button class="filter-btn" data-category="weapon">Оружие</button>
+                <button class="filter-btn" data-category="armor">Броня</button>
+                <button class="filter-btn" data-category="cosmetic">Косметика</button>
+            </div>
+            
+            <div class="items-grid" id="items-container">
+                <!-- Items will be loaded by JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Inventory Section -->
+    <section class="inventory-section" id="inventory">
+        <div class="container">
+            <h2 class="section-title">Ваш инвентарь</h2>
+            
+            <div class="inventory-grid" id="inventory-container">
+                <!-- Inventory items will be loaded by JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="copyright">
+                <p>&copy; 2023 Nexus Store. Все права защищены.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Sample data for virtual items
+        const virtualItems = [
+            {
+                id: 1,
+                name: "Легендарный меч дракона",
+                description: "Мощное оружие, созданное из чешуи древнего дракона.",
+                price: 750,
+                category: "weapon",
+                image: "⚔️"
+            },
+            {
+                id: 2,
+                name: "Крылья феникса",
+                description: "Редкие крылья, позволяющие парить над землей.",
+                price: 1200,
+                category: "cosmetic",
+                image: "🪽"
+            },
+            {
+                id: 3,
+                name: "Элитная броня",
+                description: "Прочная броня с магическими рунами.",
+                price: 650,
+                category: "armor",
+                image: "🛡️"
+            },
+            {
+                id: 4,
+                name: "Зелье бессмертия",
+                description: "Дарует неуязвимость на 15 секунд.",
+                price: 300,
+                category: "consumable",
+                image: "🧪"
+            },
+            {
+                id: 5,
+                name: "Мифический посох",
+                description: "Усиливает магические способности владельца.",
+                price: 950,
+                category: "weapon",
+                image: "🔮"
+            },
+            {
+                id: 6,
+                name: "Редкий скин 'Тень'",
+                description: "Эксклюзивный скин, меняющий внешний вид персонажа.",
+                price: 550,
+                category: "cosmetic",
+                image: "🎭"
+            }
+        ];
+
+        // User data
+        let userData = {
+            balance: 2540,
+            inventory: [
+                {
+                    id: 7,
+                    name: "Магический амулет",
+                    description: "Увеличивает максимальный запас маны.",
+                    price: 400,
+                    category: "accessory",
+                    image: "📿"
+                }
+            ]
+        };
+
+        // DOM Elements
+        const itemsContainer = document.getElementById('items-container');
+        const inventoryContainer = document.getElementById('inventory-container');
+        const userBalance = document.getElementById('user-balance');
+
+        // Initialize the shop
+        function initShop() {
+            displayItems(virtualItems);
+            updateInventory();
+            updateBalanceDisplay();
+            setupEventListeners();
+        }
+
+        // Display items in the shop
+        function displayItems(items) {
+            itemsContainer.innerHTML = '';
+            
+            items.forEach(item => {
+                const itemCard = createItemCard(item);
+                itemsContainer.appendChild(itemCard);
+            });
+        }
+
+        // Create item card element
+        function createItemCard(item) {
+            const card = document.createElement('div');
+            card.className = 'item-card';
+            card.dataset.category = item.category;
+            
+            const owned = userData.inventory.some(invItem => invItem.id === item.id);
+            
+            card.innerHTML = `
+                <div class="item-image">${item.image}</div>
+                <div class="item-name">${item.name}</div>
+                <div class="item-description">${item.description}</div>
+                <div class="item-footer">
+                    <div class="item-price">${item.price} ₽</div>
+                    <button class="buy-btn" ${owned || userData.balance < item.price ? 'disabled' : ''}>
+                        ${owned ? 'Куплено' : 'Купить'}
+                    </button>
+                </div>
+            `;
+            
+            const buyBtn = card.querySelector('.buy-btn');
+            if (!owned && userData.balance >= item.price) {
+                buyBtn.addEventListener('click', () => buyItem(item));
+            }
+            
+            return card;
+        }
+
+        // Buy item function
+        function buyItem(item) {
+            if (userData.balance >= item.price && !userData.inventory.some(invItem => invItem.id === item.id)) {
+                userData.balance -= item.price;
+                userData.inventory.push({...item});
+                
+                updateBalanceDisplay();
+                updateInventory();
+                displayItems(virtualItems);
+                
+                alert(`Вы успешно купили: ${item.name}`);
+            }
+        }
+
+        // Update inventory display
+        function updateInventory() {
+            inventoryContainer.innerHTML = '';
+            
+            if (userData.inventory.length === 0) {
+                inventoryContainer.innerHTML = `
+                    <div class="empty-inventory">
+                        <i class="fas fa-box-open"></i>
+                        <h3>Ваш инвентарь пуст</h3>
+                        <p>Купите свои первые предметы в магазине!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            userData.inventory.forEach(item => {
+                const inventoryItem = document.createElement('div');
+                inventoryItem.className = 'item-card';
+                inventoryItem.innerHTML = `
+                    <div class="item-image">${item.image}</div>
+                    <div class="item-name">${item.name}</div>
+                    <div class="item-description">${item.description}</div>
+                    <div class="item-footer">
+                        <div class="item-price">Куплено</div>
+                    </div>
+                `;
+                inventoryContainer.appendChild(inventoryItem);
+            });
+        }
+
+        // Update balance display
+        function updateBalanceDisplay() {
+            userBalance.textContent = userData.balance.toLocaleString();
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Filter buttons
+            const filterButtons = document.querySelectorAll('.filter-btn');
+            filterButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    filterButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+                    
+                    const category = button.dataset.category;
+                    
+                    if (category === 'all') {
+                        displayItems(virtualItems);
+                    } else {
+                        const filteredItems = virtualItems.filter(item => item.category === category);
+                        displayItems(filteredItems);
+                    }
+                });
+            });
+        }
+
+        // Helper function for smooth scrolling
+        function scrollToSection(sectionId) {
+            document.getElementById(sectionId).scrollIntoView({
+                behavior: 'smooth'
+            });
+        }
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', initShop);
+    </script>
+</body>
+</html>
